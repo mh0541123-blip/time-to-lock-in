@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TIME TO LOCK IN</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="referrer" content="no-referrer">
@@ -201,15 +206,18 @@ header .seg button{flex:none}
   .row{gap:28px}
 }
 /* Widget window: tabs on top, digits filling the window, BACK to return. Set the time in the big view */
-.pip{--w:max(20px,min(calc((100vw - 20px)/6.9),calc((100vh - 150px)/1.45)))}
+.pip{--w:max(20px,min(calc((100vw - 20px)/6.9),calc((100vh - 150px)/2.1)))}
 .pip body{padding:0;overflow:hidden}
 .pip .wrap{max-width:none;min-height:100vh;gap:0;padding:4px 0}
 .pip header{justify-content:center}
-.pip .logo,.pip #snd,.pip .laps,.pip .copy,.pip .sub,.pip .date,.pip .adj,.pip .stage:before,.pip .stage:after,.pip #fs{display:none!important}
+.pip .logo,.pip #snd,.pip .laps,.pip .copy,.pip .sub,.pip .date,.pip .stage:before,.pip .stage:after,.pip #fs{display:none!important}
+.pip .tset .adj{display:block!important}
 .pip header .seg button{font-size:10px;padding:6px 10px 6px 12px;letter-spacing:.18em}
 .pip .center{margin:auto 0;gap:8px;justify-content:center}
 .pip .stage{gap:0}
-.pip .clock{padding:0}
+.pip .clock{padding:calc(var(--w)*.34) 0}
+.pip .adj.inc{top:calc(var(--w)*-.34)}
+.pip .adj.dec{bottom:calc(var(--w)*-.34)}
 .pip #mini{font-size:9px;padding:5px 12px 5px 14px}
 .pip .panel{gap:0}
 .pip .panel .row{gap:14px}
@@ -507,7 +515,7 @@ header .seg button{flex:none}
     if(!("documentPictureInPicture" in window))return false;
     try{
       ctx();
-      var w=await window.documentPictureInPicture.requestWindow({width:480,height:270});
+      var w=await window.documentPictureInPicture.requestWindow({width:480,height:300});
       pipWin=w;
       Array.prototype.forEach.call(document.querySelectorAll("style"),function(n){w.document.head.appendChild(n.cloneNode(true))});
       w.document.title="TIME TO LOCK IN";
