@@ -1,6 +1,6 @@
 # KLOCK
 
-> lock in your life.
+> lock in clock.
 
 Flip clock, timer (set hours, minutes, seconds) and stopwatch in a single `index.html`.
 No server, no API, no external requests, no accounts, no tracking.
