@@ -357,13 +357,18 @@ header .seg button{flex:none}
   });
   var actx=null;
   function ctx(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended")actx.resume(); return actx;}catch(e){return null}}
+  /* Dark UI sound: low, muffled thud with a soft sub tail. The caller's pitch only shifts it a little. */
   function tick(freq,dur,vol){
     if(!st.sound)return; var c=ctx(); if(!c)return;
     try{
-      var o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
-      o.type="triangle"; o.frequency.setValueAtTime(freq,t); o.frequency.exponentialRampToValueAtTime(freq*.7,t+dur);
-      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.004); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+.02);
+      var t=c.currentTime, f=Math.max(70,Math.min(220,freq*.13)), len=.26;
+      var lp=c.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=520; lp.Q.value=.7;
+      var g=c.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol*1.5,t+.006); g.gain.exponentialRampToValueAtTime(.0001,t+len);
+      var o=c.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(f*1.9,t); o.frequency.exponentialRampToValueAtTime(f,t+.07);
+      var o2=c.createOscillator(); o2.type="triangle"; o2.frequency.setValueAtTime(f*.5,t);
+      var g2=c.createGain(); g2.gain.value=.5;
+      o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(c.destination);
+      o.start(t); o2.start(t); o.stop(t+len+.02); o2.stop(t+len+.02);
     }catch(e){}
   }
   var alarmStop=null;
