@@ -18,7 +18,7 @@ html,body{background:var(--bg)}
 body{color:var(--ink);font-family:var(--font);line-height:1.5;word-break:keep-all;-webkit-font-smoothing:antialiased;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 16px;min-height:100vh}
 .wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 28px)}
-.center{margin-top:clamp(8px,6vh,72px);margin-bottom:auto;display:flex;flex-direction:column;align-items:center;gap:22px;width:100%}
+.center{margin-top:max(8px,calc(50vh - 190px - var(--w)*1.13));margin-bottom:auto;display:flex;flex-direction:column;align-items:center;gap:22px;width:100%}
 .sz-full{--w:clamp(48px,min(calc((100vw - 110px)/6.3),calc((100vh - 330px)/2.3)),220px)}
 .sz-full .wrap{max-width:1180px;min-height:100vh}
 .pip-on #pipHold{display:flex}
@@ -191,6 +191,15 @@ header .seg button{flex:none}
 .sz-mini .seg button{font-size:9px;padding:6px 9px 6px 11px;letter-spacing:.16em}
 .sz-mini .cbtn{font-size:9px;letter-spacing:.14em;text-indent:.14em}
 .sz-mini .pill{font-size:9px;letter-spacing:.16em}
+/* Phones and narrow screens: smaller title, tighter tabs, digits use the full width */
+@media (max-width:600px){
+  :root{--w:clamp(28px,calc((100vw - 44px)/6.75),80px)}
+  .logotxt{font-size:14px;letter-spacing:.14em}
+  #snd{font-size:9px;padding:7px 11px 7px 13px;letter-spacing:.18em}
+  header .seg button{padding:10px 12px 10px 14px;letter-spacing:.18em;font-size:10px}
+  .cbtn{width:66px;height:66px}
+  .row{gap:28px}
+}
 /* Widget window: only the digits, filling the window. Set the time in the big view */
 .pip{--w:max(20px,min(calc((100vw - 20px)/6.9),calc((100vh - 16px)/1.45)))}
 .pip body{padding:0;overflow:hidden}
