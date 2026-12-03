@@ -110,7 +110,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 /* Timer: set hours, minutes, seconds right on the big digits */
 .pair{position:relative}
 .adj{display:none}
-.tset .clock{padding:calc(var(--w)*.42) 0}
+.tm .clock{padding:calc(var(--w)*.42) 0}
 .tset .adj{display:block;position:absolute;left:50%;width:calc(var(--w)*.9);height:calc(var(--w)*.34);transform:translateX(-50%);border-radius:999px;color:#fff;opacity:.55;transition:opacity .15s,background .15s}
 .tset .adj:hover{opacity:1;background:rgba(255,255,255,.1)}
 .tset .adj:active{transform:translateX(-50%) scale(.92)}
@@ -263,11 +263,11 @@ header .seg button{flex:none}
   function setDigit(d,v){
     if(d._v===v) return;
     if(d._busy){d._q=v; return;}
-    var old=d._v; d._v=v; d._busy=true;
+    var old=d._v; d._v=v; d._busy=true; var tok=d._tok=(d._tok||0)+1;
     txt(d,".up",v); txt(d,".fu",old); txt(d,".fl",v);
     d.classList.remove("go"); void d.offsetWidth; d.classList.add("go");
     var fl=d.querySelector(".fl"), done=false;
-    function fin(){ if(done) return; done=true; fl.removeEventListener("animationend",fin); txt(d,".lo",v); d.classList.remove("go"); d._busy=false; if(d._q!==null){var q=d._q; d._q=null; setDigit(d,q);} }
+    function fin(){ if(done||d._tok!==tok) return; done=true; fl.removeEventListener("animationend",fin); txt(d,".lo",v); d.classList.remove("go"); d._busy=false; if(d._q!==null){var q=d._q; d._q=null; setDigit(d,q);} }
     fl.addEventListener("animationend",fin);
     setTimeout(fin,520);
   }
@@ -275,7 +275,7 @@ header .seg button{flex:none}
     var str=("0"+h).slice(-2)+("0"+m).slice(-2)+("0"+s).slice(-2);
     for(var i=0;i<6;i++){
       var d=digits[i], v=str.charAt(i);
-      if(instant){d._v=v;d._busy=false;d._q=null;d.classList.remove("go");[".up",".lo",".fu",".fl"].forEach(function(c){txt(d,c,v)});}
+      if(instant){d._tok=(d._tok||0)+1;d._v=v;d._busy=false;d._q=null;d.classList.remove("go");[".up",".lo",".fu",".fl"].forEach(function(c){txt(d,c,v)});}
       else setDigit(d,v);
     }
   }
@@ -307,7 +307,7 @@ header .seg button{flex:none}
       $("tab-"+k).setAttribute("aria-selected",k===m?"true":"false");
       var p=$("p-"+k); if(p)p.hidden=(k!==m);
     });
-    stage.classList.remove("run","done","tset"); document.title="TIME TO LOCK IN"; subEl.textContent=""; dateEl.textContent="";
+    stage.classList.remove("run","done","tset"); stage.classList.toggle("tm",m==="timer"); document.title="TIME TO LOCK IN"; subEl.textContent=""; dateEl.textContent="";
     if(m==="clock")startClock();
     if(m==="timer")initTimer();
     if(m==="stopwatch")initSW();
