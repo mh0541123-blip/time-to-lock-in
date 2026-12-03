@@ -1,4 +1,4 @@
-<title>KLOCK</title>
+<title>lock in your life.</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#000000">
@@ -310,7 +310,7 @@ header .seg button{flex:none}
       $("tab-"+k).setAttribute("aria-selected",k===m?"true":"false");
       var p=$("p-"+k); if(p)p.hidden=(k!==m);
     });
-    stage.classList.remove("run","done","tset"); document.title="KLOCK"; subEl.textContent=""; dateEl.textContent="";
+    stage.classList.remove("run","done","tset"); document.title="lock in your life."; subEl.textContent=""; dateEl.textContent="";
     if(m==="clock")startClock();
     if(m==="timer")initTimer();
     if(m==="stopwatch")initSW();
@@ -343,7 +343,7 @@ header .seg button{flex:none}
   function bump(g,dlt){
     if(st.mode!=="timer"||T.running)return;
     var k=KEYS[g][0], n=KEYS[g][1]+1; st[k]=((st[k]+dlt)%n+n)%n; persist();
-    stage.classList.remove("done"); subEl.textContent=""; document.title="KLOCK"; initTimer(true);
+    stage.classList.remove("done"); subEl.textContent=""; document.title="lock in your life."; initTimer(true);
   }
   pairs.forEach(function(pr){
     pr.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".adj"); if(b)bump(pr._g,parseInt(b.getAttribute("data-d"),10));});
@@ -390,11 +390,11 @@ header .seg button{flex:none}
     var left=T.endAt-Date.now();
     if(left<=0){
       T.running=false; T.remain=0; clearTimers(); releaseWake(); showTimer(0,false); stage.classList.remove("run"); stage.classList.add("done");
-      $("t-go").textContent="Start"; T.finished=true;  blinkColons(true); document.title="Time up | KLOCK"; drawPresets(); startAlarm();
+      $("t-go").textContent="Start"; T.finished=true;  blinkColons(true); document.title="time's up. | lock in your life."; drawPresets(); startAlarm();
       return;
     }
     T.remain=left; showTimer(left,false); blinkColons(Math.ceil(left/1000)%2===0);
-    var f=fmtSecs(left); document.title=(f.h?f.h+":":"")+("0"+f.m).slice(-2)+":"+("0"+f.s).slice(-2)+" | KLOCK";
+    var f=fmtSecs(left); document.title=(f.h?f.h+":":"")+("0"+f.m).slice(-2)+":"+("0"+f.s).slice(-2)+" | lock in your life.";
   }
   $("t-go").addEventListener("click",function(){
     if(T.running){T.running=false; clearTimers(); releaseWake(); stage.classList.remove("run"); $("t-go").textContent="Resume";  drawPresets(); return;}
@@ -476,7 +476,7 @@ header .seg button{flex:none}
       var w=await window.documentPictureInPicture.requestWindow({width:380,height:300});
       pipWin=w;
       Array.prototype.forEach.call(document.querySelectorAll("style"),function(n){w.document.head.appendChild(n.cloneNode(true))});
-      w.document.title="KLOCK";
+      w.document.title="lock in your life.";
       w.document.documentElement.classList.add("sz-mini");
       w.document.body.appendChild($("app"));
       w.document.addEventListener("click",onClickSound,true);

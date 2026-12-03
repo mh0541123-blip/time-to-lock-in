@@ -1,6 +1,8 @@
 # KLOCK
 
-Flip clock, timer (30 min / 1 hour) and stopwatch in a single `index.html`.
+> lock in your life.
+
+Flip clock, timer (set hours, minutes, seconds) and stopwatch in a single `index.html`.
 No server, no API, no external requests, no accounts, no tracking.
 
 - Open `index.html` in a browser, or host the folder with GitHub Pages.
