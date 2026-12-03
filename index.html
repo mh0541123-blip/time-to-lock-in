@@ -190,15 +190,13 @@ header .seg button{flex:none}
 .sz-mini .seg button{font-size:9px;padding:6px 9px 6px 11px;letter-spacing:.16em}
 .sz-mini .cbtn{font-size:9px;letter-spacing:.14em;text-indent:.14em}
 .sz-mini .pill{font-size:9px;letter-spacing:.16em}
-/* Widget window: digits fill the window, no copyright */
-.pip{--w:max(22px,min(calc((100vw - 30px)/6.5),calc((100vh - 150px)/1.6)))}
+/* Widget window: digits fill the window, no copyright, no arrows (edit the time in the big view) */
+.pip{--w:max(22px,min(calc((100vw - 24px)/6.4),calc((100vh - 120px)/1.5)))}
 .pip body{padding:6px 8px}
 .pip .wrap{max-width:none;min-height:calc(100vh - 12px);gap:4px}
 .pip .center{margin-top:2px;gap:8px}
-.pip .copy{display:none}
-.pip .clock{padding:calc(var(--w)*.28) 0}
-.pip .tset .adj.inc{top:calc(var(--w)*-.3)}
-.pip .tset .adj.dec{bottom:calc(var(--w)*-.3)}
+.pip .copy,.pip #fs,.pip .adj{display:none!important}
+.pip .clock{padding:0}
 .pip .cbtn{width:44px;height:44px}
 .pip .row{gap:18px}
 .pip .panel{gap:6px}
@@ -247,7 +245,8 @@ header .seg button{flex:none}
 
 <script>
 (function(){
-  var $=function(id){return document.getElementById(id)};
+  var appEl=document.getElementById("app");
+  var $=function(id){return document.getElementById(id)||(pipWin&&pipWin.document&&pipWin.document.getElementById(id))||null};
   var stage=$("stage"), clockEl=$("clock"), subEl=$("sub"), dateEl=$("date");
   var LS="flip-timer-v2";
   var st={mode:"clock",sound:true,th:0,tm:30,ts:0};
@@ -478,7 +477,7 @@ header .seg button{flex:none}
   /* ---------- Widget: always-on-top mini window if supported, otherwise a compact in-page view ---------- */
   var pipWin=null;
   function pipBack(){
-    var app=$("app"); if(app&&app.parentNode!==document.body) document.body.insertBefore(app,$("pipHold"));
+    if(appEl&&appEl.parentNode!==document.body) document.body.insertBefore(appEl,document.getElementById("pipHold"));
     document.documentElement.classList.remove("pip-on"); pipWin=null; drawSize();
   }
   async function openPip(){
@@ -490,7 +489,7 @@ header .seg button{flex:none}
       Array.prototype.forEach.call(document.querySelectorAll("style"),function(n){w.document.head.appendChild(n.cloneNode(true))});
       w.document.title="TIME TO LOCK IN";
       w.document.documentElement.classList.add("sz-mini","pip");
-      w.document.body.appendChild($("app"));
+      w.document.body.appendChild(appEl);
       w.document.addEventListener("click",onClickSound,true);
       w.document.addEventListener("keydown",onKey);
       w.document.addEventListener("pointerdown",dismissAlarm,true);
