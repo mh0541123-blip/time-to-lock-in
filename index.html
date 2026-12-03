@@ -105,6 +105,22 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .laps li:last-child{border-bottom:0}
 .laps li b{color:var(--red);font-weight:500}
 .laps li span:last-child{text-align:right;color:var(--mute)}
+/* Scroll wheels for the timer */
+.picker{--ih:36px;position:relative;display:flex;gap:10px;padding:6px 16px;border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.03) 100%);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 28px rgba(0,0,0,.55);transition:opacity .2s}
+.picker:before{content:"";position:absolute;left:8px;right:8px;top:50%;height:var(--ih);transform:translateY(-50%);border-radius:10px;background:rgba(255,255,255,.1);pointer-events:none}
+.picker.lock{opacity:.35;pointer-events:none}
+.wcol{position:relative;display:flex;align-items:center;gap:4px}
+.wcol span{font-size:12px;font-weight:500;letter-spacing:.1em;color:var(--mute);width:1em}
+.wheel{height:calc(var(--ih)*3);width:52px;overflow-y:scroll;scroll-snap-type:y mandatory;padding:var(--ih) 0;box-sizing:border-box;scrollbar-width:none;outline:none;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 30%,#000 70%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 30%,#000 70%,transparent 100%)}
+.wheel::-webkit-scrollbar{display:none}
+.wheel div{height:var(--ih);line-height:var(--ih);text-align:center;scroll-snap-align:center;font-family:"DDINExp","DDIN",var(--font);font-weight:700;font-size:calc(var(--ih)*.62);font-variant-numeric:tabular-nums;color:#fff;opacity:.35;cursor:pointer;transition:opacity .15s}
+.wheel div.on{opacity:1}
+.wheel:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.5);border-radius:8px}
+.sz-mini .picker{--ih:24px;padding:2px 10px;gap:6px}
+.sz-mini .wheel{width:36px}
+.sz-mini .wcol span{font-size:10px}
+.sz-full .picker{--ih:44px}
+.sz-full .wheel{width:64px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.fu,.fl{animation-duration:.01s!important;animation-delay:0s!important}.done .digit{animation:none}.colon i{transition:none}}
 /* Glass buttons */
@@ -150,9 +166,10 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
     </section>
 
     <section class="panel" id="p-timer" hidden>
-      <div class="seg" id="presets" role="group" aria-label="Duration">
-        <button data-m="30" aria-pressed="true">30 MIN</button>
-        <button data-m="60" aria-pressed="false">1 HOUR</button>
+      <div class="picker" id="picker" role="group" aria-label="Duration">
+        <div class="wcol"><div class="wheel" id="w-h" tabindex="0" aria-label="Hours"></div><span>H</span></div>
+        <div class="wcol"><div class="wheel" id="w-m" tabindex="0" aria-label="Minutes"></div><span>M</span></div>
+        <div class="wcol"><div class="wheel" id="w-s" tabindex="0" aria-label="Seconds"></div><span>S</span></div>
       </div>
       <div class="row">
         <button class="cbtn" id="t-reset">Reset</button>
@@ -181,9 +198,10 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
   var $=function(id){return document.getElementById(id)};
   var stage=$("stage"), clockEl=$("clock"), subEl=$("sub"), dateEl=$("date");
   var LS="flip-timer-v2";
-  var st={mode:"clock",sound:true,tmin:30};
+  var st={mode:"clock",sound:true,th:0,tm:30,ts:0};
   try{var raw=localStorage.getItem(LS); if(raw){var o=JSON.parse(raw); for(var k in o){ if(k in st) st[k]=o[k]; }}}catch(e){}
-  if(st.tmin!==30&&st.tmin!==60)st.tmin=30;
+  function okN(v,max){return typeof v==="number"&&v>=0&&v<=max&&Math.floor(v)===v;}
+  if(!okN(st.th,23))st.th=0; if(!okN(st.tm,59))st.tm=30; if(!okN(st.ts,59))st.ts=0;
   function persist(){try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}}
 
   /* ---------- Flip digits (6 cells) ---------- */
@@ -233,6 +251,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
     var r=document.documentElement;
     $("fs").setAttribute("aria-pressed",r.classList.contains("sz-full")?"true":"false");
     $("mini").setAttribute("aria-pressed",(r.classList.contains("sz-mini")||pipWin)?"true":"false");
+    if(typeof wheels!=="undefined"&&wheels)setTimeout(syncWheels,30);
   }
   function toggleFull(){
     var r=document.documentElement; r.classList.remove("sz-mini");
@@ -272,11 +291,32 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
   var T={running:false,total:0,remain:0,endAt:0,finished:false};
   function fmtSecs(ms){var t=Math.ceil(ms/1000); return {h:Math.floor(t/3600),m:Math.floor(t%3600/60),s:t%60};}
   function showTimer(ms,instant){var f=fmtSecs(ms); show(f.h,f.m,f.s,instant);}
-  function drawPresets(){document.querySelectorAll("#presets button").forEach(function(b){var on=parseInt(b.getAttribute("data-m"),10)===st.tmin; b.setAttribute("aria-pressed",on?"true":"false"); b.disabled=T.running&&!on;});}
-  function initTimer(){
-    T.finished=false; T.running=false; T.total=st.tmin*60000; T.remain=T.total;
+  function drawPresets(){$("picker").classList.toggle("lock",T.running);}
+  function initTimer(keepWheels){
+    T.finished=false; T.running=false; T.total=((st.th*60+st.tm)*60+st.ts)*1000; T.remain=T.total;
     $("t-go").textContent="Start"; drawPresets(); showTimer(T.remain,true); blinkColons(true);
+    if(!keepWheels)syncWheels();
   }
+  /* Scroll wheels: hours 0-23, minutes 0-59, seconds 0-59 */
+  var wheels=[["w-h",23,"th"],["w-m",59,"tm"],["w-s",59,"ts"]].map(function(a){
+    var el=$(a[0]); el._max=a[1]; el._key=a[2]; el._t=null;
+    for(var i=0;i<=a[1];i++){var d=document.createElement("div"); d.textContent=("0"+i).slice(-2); d._i=i; el.appendChild(d);}
+    function ih(){return el.firstChild.offsetHeight||36;}
+    function idx(){return Math.max(0,Math.min(el._max,Math.round(el.scrollTop/ih())));}
+    function mark(v){Array.prototype.forEach.call(el.children,function(c){c.classList.toggle("on",c._i===v)});}
+    el._set=function(){el.scrollTop=st[el._key]*ih(); mark(st[el._key]);};
+    el.addEventListener("scroll",function(){
+      var v=idx(); mark(v);
+      if(v!==st[el._key]&&!T.running){st[el._key]=v; stage.classList.remove("done"); subEl.textContent=""; document.title="KLOCK"; initTimer(true);}
+      clearTimeout(el._t); el._t=setTimeout(persist,200);
+    },{passive:true});
+    el.addEventListener("click",function(e){var d=e.target; if(d&&d.parentNode===el)el.scrollTo({top:d._i*ih(),behavior:"smooth"});});
+    el.addEventListener("keydown",function(e){
+      if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault(); e.stopPropagation(); var v=Math.max(0,Math.min(el._max,idx()+(e.key==="ArrowDown"?1:-1))); el.scrollTo({top:v*ih(),behavior:"smooth"});}
+    });
+    return el;
+  });
+  function syncWheels(){ if(st.mode==="timer")wheels.forEach(function(el){el._set()}); }
   var actx=null;
   function ctx(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended")actx.resume(); return actx;}catch(e){return null}}
   function tick(freq,dur,vol){
@@ -288,29 +328,17 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
       o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+.02);
     }catch(e){}
   }
-  function beep(){
-    if(!st.sound)return; var c=ctx(); if(!c)return;
-    try{
-      for(var i=0;i<4;i++){
-        var o=c.createOscillator(), g=c.createGain(); o.type="sine"; o.frequency.value=i%2?880:1175;
-        var t=c.currentTime+i*.28; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.25,t+.02); g.gain.linearRampToValueAtTime(0,t+.22);
-        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+.25);
-      }
-    }catch(e){}
-  }
-  var alarmTimer=null, alarmStop=null;
+  var alarmStop=null;
   function setAlarmClass(on){[document,pipWin&&pipWin.document].forEach(function(d){if(d)d.documentElement.classList.toggle("alarm",on)});}
   function startAlarm(){
-    stopAlarm(); setAlarmClass(true); beep();
-    alarmTimer=setInterval(beep,1300);
+    stopAlarm(); setAlarmClass(true);
     alarmStop=setTimeout(stopAlarm,60000);
   }
   function stopAlarm(){
-    if(alarmTimer){clearInterval(alarmTimer);alarmTimer=null;}
     if(alarmStop){clearTimeout(alarmStop);alarmStop=null;}
     setAlarmClass(false);
   }
-  function dismissAlarm(e){ if(alarmTimer||document.documentElement.classList.contains("alarm")){ stopAlarm(); if(e&&e.type==="keydown"){e.preventDefault();e.stopPropagation();} } }
+  function dismissAlarm(e){ if(alarmStop||document.documentElement.classList.contains("alarm")){ stopAlarm(); if(e&&e.type==="keydown"){e.preventDefault();e.stopPropagation();} } }
   document.addEventListener("pointerdown",dismissAlarm,true);
   document.addEventListener("keydown",dismissAlarm,true);
   function tickTimer(){
@@ -326,16 +354,12 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
   $("t-go").addEventListener("click",function(){
     if(T.running){T.running=false; clearTimers(); releaseWake(); stage.classList.remove("run"); $("t-go").textContent="Resume"; drawPresets(); return;}
     if(T.finished||T.remain<=0){initTimer();}
+    if(T.remain<=0)return;
     stage.classList.remove("done"); subEl.textContent="";
     T.endAt=Date.now()+T.remain; T.running=true; stage.classList.add("run"); $("t-go").textContent="Pause"; drawPresets(); reqWake(); ctx();
     clearTimers(); timers.push(setInterval(tickTimer,100)); tickTimer();
   });
   $("t-reset").addEventListener("click",function(){setMode("timer");});
-  $("presets").addEventListener("click",function(ev){
-    var b=ev.target.closest("button"); if(!b||b.disabled||T.running)return;
-    st.tmin=parseInt(b.getAttribute("data-m"),10); persist();
-    stage.classList.remove("done"); subEl.textContent=""; initTimer();
-  });
 
   /* ---------- Stopwatch ---------- */
   var SW={running:false,base:0,start:0,laps:[],lastLap:0};
@@ -414,7 +438,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
       w.document.addEventListener("keydown",onKey);
       w.document.addEventListener("pointerdown",dismissAlarm,true);
       w.document.addEventListener("keydown",dismissAlarm,true);
-      if(alarmTimer)w.document.documentElement.classList.add("alarm");
+      if(alarmStop)w.document.documentElement.classList.add("alarm");
       document.documentElement.classList.add("pip-on");
       w.addEventListener("pagehide",pipBack);
       return true;
