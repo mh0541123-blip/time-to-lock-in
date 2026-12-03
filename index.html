@@ -200,14 +200,17 @@ header .seg button{flex:none}
   .cbtn{width:66px;height:66px}
   .row{gap:28px}
 }
-/* Widget window: only the digits, filling the window. Set the time in the big view */
-.pip{--w:max(20px,min(calc((100vw - 20px)/6.9),calc((100vh - 16px)/1.45)))}
+/* Widget window: tabs on top, digits filling the window, BACK to return. Set the time in the big view */
+.pip{--w:max(20px,min(calc((100vw - 20px)/6.9),calc((100vh - 96px)/1.45)))}
 .pip body{padding:0;overflow:hidden}
-.pip .wrap{max-width:none;min-height:100vh;gap:0;justify-content:center}
-.pip header,.pip .panel,.pip .copy,.pip .sub,.pip .date,.pip .adj,.pip .stage:before,.pip .stage:after,.pip #fs,.pip #mini{display:none!important}
-.pip .center{margin:0;gap:0;min-height:100vh;justify-content:center}
+.pip .wrap{max-width:none;min-height:100vh;gap:0;padding:4px 0}
+.pip header{justify-content:center}
+.pip .logo,.pip #snd,.pip .panel,.pip .copy,.pip .sub,.pip .date,.pip .adj,.pip .stage:before,.pip .stage:after,.pip #fs{display:none!important}
+.pip header .seg button{font-size:10px;padding:6px 10px 6px 12px;letter-spacing:.18em}
+.pip .center{margin:auto 0;gap:8px;justify-content:center}
 .pip .stage{gap:0}
 .pip .clock{padding:0}
+.pip #mini{font-size:9px;padding:5px 12px 5px 14px}
 </style>
 
 <div class="wrap" id="app">
@@ -313,6 +316,7 @@ header .seg button{flex:none}
     var r=document.documentElement;
     $("fs").setAttribute("aria-pressed",r.classList.contains("sz-full")?"true":"false");
     $("mini").setAttribute("aria-pressed",(r.classList.contains("sz-mini")||pipWin)?"true":"false");
+    $("mini").textContent=pipWin?"BACK":"WIDGET";
   }
   function toggleFull(){
     var r=document.documentElement; r.classList.remove("sz-mini");
@@ -496,7 +500,7 @@ header .seg button{flex:none}
     if(!("documentPictureInPicture" in window))return false;
     try{
       ctx();
-      var w=await window.documentPictureInPicture.requestWindow({width:460,height:150});
+      var w=await window.documentPictureInPicture.requestWindow({width:480,height:220});
       pipWin=w;
       Array.prototype.forEach.call(document.querySelectorAll("style"),function(n){w.document.head.appendChild(n.cloneNode(true))});
       w.document.title="TIME TO LOCK IN";
