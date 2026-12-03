@@ -11,15 +11,15 @@
   --bg:#000; --ink:#fff; --mute:#9a9aa0; --red:#ff2d4d; --red2:#ff5c74;
   --fill:rgba(255,255,255,.14); --fill2:rgba(118,118,128,.28);
   --font:"DDIN","Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
-  --w:clamp(38px,12.2vw,112px); --h:calc(var(--w)*1.42);
+  --w:clamp(38px,calc((100vw - 110px)/6.3),150px); --h:calc(var(--w)*1.42);
   color-scheme:dark;
 }
 html,body{background:var(--bg)}
 body{color:var(--ink);font-family:var(--font);line-height:1.5;word-break:keep-all;-webkit-font-smoothing:antialiased;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 16px;min-height:100vh}
-.wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 28px)}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 28px)}
 .center{margin-block:auto;display:flex;flex-direction:column;align-items:center;gap:22px;width:100%}
-.sz-full{--w:clamp(60px,12vw,170px)}
+.sz-full{--w:clamp(60px,calc((100vw - 110px)/6.3),220px)}
 .sz-full .wrap{max-width:1180px;min-height:100vh}
 .pip-on #pipHold{display:flex}
 #pipHold{display:none;min-height:100vh;align-items:center;justify-content:center}
@@ -105,23 +105,18 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .laps li:last-child{border-bottom:0}
 .laps li b{color:var(--red);font-weight:500}
 .laps li span:last-child{text-align:right;color:var(--mute)}
-/* Scroll wheels for the timer */
-.picker{--ih:36px;position:relative;display:flex;gap:10px;padding:6px 16px;border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.03) 100%);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 28px rgba(0,0,0,.55);transition:opacity .2s}
-.picker:before{content:"";position:absolute;left:8px;right:8px;top:50%;height:var(--ih);transform:translateY(-50%);border-radius:10px;background:rgba(255,255,255,.1);pointer-events:none}
-.picker.lock{opacity:.35;pointer-events:none}
-.wcol{position:relative;display:flex;align-items:center;gap:4px}
-.wcol span{font-size:12px;font-weight:500;letter-spacing:.1em;color:var(--mute);width:1em}
-.wheel{height:calc(var(--ih)*3);width:52px;overflow-y:scroll;scroll-snap-type:y mandatory;padding:var(--ih) 0;box-sizing:border-box;scrollbar-width:none;outline:none;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 30%,#000 70%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 30%,#000 70%,transparent 100%)}
-.wheel::-webkit-scrollbar{display:none}
-.wheel div{height:var(--ih);line-height:var(--ih);text-align:center;scroll-snap-align:center;font-family:"DDINExp","DDIN",var(--font);font-weight:700;font-size:calc(var(--ih)*.62);font-variant-numeric:tabular-nums;color:#fff;opacity:.35;cursor:pointer;transition:opacity .15s}
-.wheel div.on{opacity:1}
-.wheel:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.5);border-radius:8px}
-.sz-mini .picker{--ih:24px;padding:2px 10px;gap:6px}
-.sz-mini .wheel{width:36px}
-.sz-mini .wcol span{font-size:10px}
-.sz-full .picker{--ih:44px}
-.sz-full .wheel{width:64px}
-[hidden]{display:none!important}
+/* Timer: set hours, minutes, seconds right on the big digits */
+.pair{position:relative}
+.adj{display:none}
+.tset .clock{padding:calc(var(--w)*.42) 0}
+.tset .adj{display:block;position:absolute;left:50%;width:calc(var(--w)*.9);height:calc(var(--w)*.34);transform:translateX(-50%);border-radius:999px;color:#fff;opacity:.55;transition:opacity .15s,background .15s}
+.tset .adj:hover{opacity:1;background:rgba(255,255,255,.1)}
+.tset .adj:active{transform:translateX(-50%) scale(.92)}
+.adj.inc{top:calc(var(--w)*-.4)}
+.adj.dec{bottom:calc(var(--w)*-.4)}
+.adj svg{width:46%;height:70%;display:block;margin:auto}
+.tset .pair{cursor:ns-resize;touch-action:none}
+[hidden]{display:none!important}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.fu,.fl{animation-duration:.01s!important;animation-delay:0s!important}.done .digit{animation:none}.colon i{transition:none}}
 /* Glass buttons */
 .pill,.cbtn,.seg{background:linear-gradient(145deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.05) 100%);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.50),inset 0 -1px 0 rgba(255,255,255,.07),0 10px 28px rgba(0,0,0,.55)}
@@ -145,6 +140,24 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.alarm body:after{animation:none;opacity:.45}}
 .copy{text-align:center;font-size:11px;font-weight:500;letter-spacing:.16em;color:rgba(255,255,255,.35);padding-top:4px}
 .sz-mini .copy{font-size:9px;padding-top:0}
+
+/* Buttons: Project 2 look, white-lined dark pills with a white glow, selected = solid white, Start = red. Portfolio type (D-DIN Expanded caps) */
+.seg button,.cbtn,.pill{font-family:"DDINExp","DDIN",var(--font);font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+.pill,.cbtn,.seg button{color:#F3F1EC;border:1px solid rgba(243,241,236,.55);background:linear-gradient(180deg,rgba(44,43,40,.95),rgba(10,10,12,.95));-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 0 rgba(232,229,222,.28),0 10px 22px rgba(0,0,0,.55),0 0 18px rgba(232,229,222,.18);opacity:1;transition:transform .18s cubic-bezier(.3,1.5,.5,1),box-shadow .18s,filter .18s,background .18s,color .18s}
+.pill:before,.cbtn:before,.cbtn:after{display:none}
+.pill:hover,.cbtn:hover,.seg button:hover{transform:translateY(-2px);filter:brightness(1.15);background:linear-gradient(180deg,rgba(44,43,40,.95),rgba(10,10,12,.95))}
+.pill:active,.cbtn:active,.seg button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 0 rgba(232,229,222,.28),0 4px 12px rgba(0,0,0,.55)}
+.seg{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;gap:10px;padding:0}
+.seg button{padding:10px 18px;font-size:13px}
+.seg button[aria-selected="true"],.seg button[aria-pressed="true"],.pill[aria-pressed="true"]{color:#0b0b0c;background:#E8E5DE;border-color:#F3F1EC;box-shadow:inset 0 1px 0 #fff,0 4px 0 rgba(232,229,222,.35),0 0 18px rgba(232,229,222,.55)}
+.cbtn{font-size:13px;letter-spacing:.1em}
+.cbtn.main{color:#fff;text-shadow:0 0 10px rgba(255,45,77,.6);border-color:rgba(255,45,77,.75);background:linear-gradient(180deg,rgba(70,18,24,.95),rgba(16,6,8,.95));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 0 rgba(255,45,77,.35),0 10px 22px rgba(0,0,0,.55),0 0 20px rgba(255,45,77,.35)}
+.cbtn.main:hover{background:linear-gradient(180deg,rgba(70,18,24,.95),rgba(16,6,8,.95))}
+.cbtn:disabled,.cbtn:disabled:hover{opacity:.4;transform:none;filter:none}
+.pill.off{color:#8d8b86;border-color:rgba(243,241,236,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 0 rgba(232,229,222,.1),0 10px 22px rgba(0,0,0,.55)}
+.sz-full .cbtn{font-size:16px}
+.sz-mini .seg{gap:5px}
+.sz-mini .seg button,.sz-mini .cbtn{font-size:10px;letter-spacing:.06em}
 </style>
 
 <div class="wrap" id="app">
@@ -166,11 +179,6 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
     </section>
 
     <section class="panel" id="p-timer" hidden>
-      <div class="picker" id="picker" role="group" aria-label="Duration">
-        <div class="wcol"><div class="wheel" id="w-h" tabindex="0" aria-label="Hours"></div><span>H</span></div>
-        <div class="wcol"><div class="wheel" id="w-m" tabindex="0" aria-label="Minutes"></div><span>M</span></div>
-        <div class="wcol"><div class="wheel" id="w-s" tabindex="0" aria-label="Seconds"></div><span>S</span></div>
-      </div>
       <div class="row">
         <button class="cbtn" id="t-reset">Reset</button>
         <button class="cbtn main" id="t-go">Start</button>
@@ -205,7 +213,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
   function persist(){try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}}
 
   /* ---------- Flip digits (6 cells) ---------- */
-  var digits=[], colons=[];
+  var digits=[], colons=[], pairs=[];
   function mk(sec){
     var d=document.createElement("div"); d.className="digit"+(sec?" sec":"");
     d.innerHTML='<div class="half up"><span>0</span></div><div class="half lo"><span>0</span></div><div class="half flap fu"><span>0</span></div><div class="half flap fl"><span>0</span></div>';
@@ -215,6 +223,9 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
     for(var g=0;g<3;g++){
       var pair=document.createElement("div"); pair.className="pair";
       for(var i=0;i<2;i++){var d=mk(g===2); digits.push(d); pair.appendChild(d);}
+      var nm=["hours","minutes","seconds"][g];
+      pair.insertAdjacentHTML("beforeend",'<button class="adj inc" data-d="1" aria-label="More '+nm+'"><svg viewBox="0 0 24 12"><path d="M3 10l9-7 9 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="adj dec" data-d="-1" aria-label="Fewer '+nm+'"><svg viewBox="0 0 24 12"><path d="M3 2l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>');
+      pair._g=g; pairs.push(pair);
       clockEl.appendChild(pair);
       if(g<2){var c=document.createElement("div"); c.className="colon"; c.innerHTML="<i></i><i></i>"; colons.push(c); clockEl.appendChild(c);}
     }
@@ -251,7 +262,6 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
     var r=document.documentElement;
     $("fs").setAttribute("aria-pressed",r.classList.contains("sz-full")?"true":"false");
     $("mini").setAttribute("aria-pressed",(r.classList.contains("sz-mini")||pipWin)?"true":"false");
-    if(typeof wheels!=="undefined"&&wheels)setTimeout(syncWheels,30);
   }
   function toggleFull(){
     var r=document.documentElement; r.classList.remove("sz-mini");
@@ -268,7 +278,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
       $("tab-"+k).setAttribute("aria-selected",k===m?"true":"false");
       var p=$("p-"+k); if(p)p.hidden=(k!==m);
     });
-    stage.classList.remove("run","done"); document.title="KLOCK"; subEl.textContent=""; dateEl.textContent="";
+    stage.classList.remove("run","done","tset"); document.title="KLOCK"; subEl.textContent=""; dateEl.textContent="";
     if(m==="clock")startClock();
     if(m==="timer")initTimer();
     if(m==="stopwatch")initSW();
@@ -291,32 +301,30 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
   var T={running:false,total:0,remain:0,endAt:0,finished:false};
   function fmtSecs(ms){var t=Math.ceil(ms/1000); return {h:Math.floor(t/3600),m:Math.floor(t%3600/60),s:t%60};}
   function showTimer(ms,instant){var f=fmtSecs(ms); show(f.h,f.m,f.s,instant);}
-  function drawPresets(){$("picker").classList.toggle("lock",T.running);}
-  function initTimer(keepWheels){
+  function drawPresets(){stage.classList.toggle("tset",st.mode==="timer"&&!T.running);}
+  function initTimer(anim){
     T.finished=false; T.running=false; T.total=((st.th*60+st.tm)*60+st.ts)*1000; T.remain=T.total;
-    $("t-go").textContent="Start"; drawPresets(); showTimer(T.remain,true); blinkColons(true);
-    if(!keepWheels)syncWheels();
+    $("t-go").textContent="Start"; drawPresets(); showTimer(T.remain,!anim); blinkColons(true);
   }
-  /* Scroll wheels: hours 0-23, minutes 0-59, seconds 0-59 */
-  var wheels=[["w-h",23,"th"],["w-m",59,"tm"],["w-s",59,"ts"]].map(function(a){
-    var el=$(a[0]); el._max=a[1]; el._key=a[2]; el._t=null;
-    for(var i=0;i<=a[1];i++){var d=document.createElement("div"); d.textContent=("0"+i).slice(-2); d._i=i; el.appendChild(d);}
-    function ih(){return el.firstChild.offsetHeight||36;}
-    function idx(){return Math.max(0,Math.min(el._max,Math.round(el.scrollTop/ih())));}
-    function mark(v){Array.prototype.forEach.call(el.children,function(c){c.classList.toggle("on",c._i===v)});}
-    el._set=function(){el.scrollTop=st[el._key]*ih(); mark(st[el._key]);};
-    el.addEventListener("scroll",function(){
-      var v=idx(); mark(v);
-      if(v!==st[el._key]&&!T.running){st[el._key]=v; stage.classList.remove("done"); subEl.textContent=""; document.title="KLOCK"; initTimer(true);}
-      clearTimeout(el._t); el._t=setTimeout(persist,200);
-    },{passive:true});
-    el.addEventListener("click",function(e){var d=e.target; if(d&&d.parentNode===el)el.scrollTo({top:d._i*ih(),behavior:"smooth"});});
-    el.addEventListener("keydown",function(e){
-      if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault(); e.stopPropagation(); var v=Math.max(0,Math.min(el._max,idx()+(e.key==="ArrowDown"?1:-1))); el.scrollTo({top:v*ih(),behavior:"smooth"});}
-    });
-    return el;
+  /* Arrows above and below each pair, mouse wheel or drag on the digits */
+  var KEYS=[["th",23],["tm",59],["ts",59]];
+  function bump(g,dlt){
+    if(st.mode!=="timer"||T.running)return;
+    var k=KEYS[g][0], n=KEYS[g][1]+1; st[k]=((st[k]+dlt)%n+n)%n; persist();
+    stage.classList.remove("done"); subEl.textContent=""; document.title="KLOCK"; initTimer(true);
+  }
+  pairs.forEach(function(pr){
+    pr.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".adj"); if(b)bump(pr._g,parseInt(b.getAttribute("data-d"),10));});
+    var acc=0;
+    pr.addEventListener("wheel",function(e){
+      if(st.mode!=="timer"||T.running)return; e.preventDefault();
+      acc+=e.deltaY; while(Math.abs(acc)>=40){bump(pr._g,acc<0?1:-1); acc+=acc<0?40:-40;}
+    },{passive:false});
+    var y0=null;
+    pr.addEventListener("pointerdown",function(e){if(st.mode!=="timer"||T.running||(e.target.closest&&e.target.closest(".adj")))return; y0=e.clientY; try{pr.setPointerCapture(e.pointerId)}catch(x){}});
+    pr.addEventListener("pointermove",function(e){if(y0===null)return; var dy=e.clientY-y0; while(Math.abs(dy)>=22){bump(pr._g,dy<0?1:-1); y0+=dy<0?-22:22; dy=e.clientY-y0;}});
+    function up(){y0=null;} pr.addEventListener("pointerup",up); pr.addEventListener("pointercancel",up);
   });
-  function syncWheels(){ if(st.mode==="timer")wheels.forEach(function(el){el._set()}); }
   var actx=null;
   function ctx(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended")actx.resume(); return actx;}catch(e){return null}}
   function tick(freq,dur,vol){
