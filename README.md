@@ -1,6 +1,6 @@
 # KLOCK
 
-> time to lock in.
+> TIME TO LOCK IN
 
 Flip clock, timer (set hours, minutes, seconds) and stopwatch in a single `index.html`.
 No server, no API, no external requests, no accounts, no tracking.
