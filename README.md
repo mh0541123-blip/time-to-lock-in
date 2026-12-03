@@ -1,4 +1,4 @@
-# Flip Timer
+# KLOCK
 
 Flip clock, timer (30 min / 1 hour) and stopwatch in a single `index.html`.
 No server, no API, no external requests, no accounts, no tracking.
