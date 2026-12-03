@@ -1,5 +1,7 @@
 # KLOCK
 
+English | [한국어](README.ko.md)
+
 > TIME TO LOCK IN
 
 Flip clock, timer (set hours, minutes, seconds) and stopwatch in a single `index.html`.
