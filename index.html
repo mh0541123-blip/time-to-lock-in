@@ -11,7 +11,7 @@
   --bg:#000; --ink:#fff; --mute:#9a9aa0; --red:#ff2d4d; --red2:#ff5c74;
   --fill:rgba(255,255,255,.14); --fill2:rgba(118,118,128,.28);
   --font:"DDIN","Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
-  --w:clamp(38px,calc((100vw - 110px)/6.3),150px); --h:calc(var(--w)*1.42);
+  --w:clamp(34px,min(calc((100vw - 110px)/6.3),calc((100vh - 430px)/2.3)),150px); --h:calc(var(--w)*1.42);
   color-scheme:dark;
 }
 html,body{background:var(--bg)}
@@ -19,7 +19,7 @@ body{color:var(--ink);font-family:var(--font);line-height:1.5;word-break:keep-al
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 16px;min-height:100vh}
 .wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 28px)}
 .center{margin-top:clamp(8px,6vh,72px);margin-bottom:auto;display:flex;flex-direction:column;align-items:center;gap:22px;width:100%}
-.sz-full{--w:clamp(60px,calc((100vw - 110px)/6.3),220px)}
+.sz-full{--w:clamp(48px,min(calc((100vw - 110px)/6.3),calc((100vh - 330px)/2.3)),220px)}
 .sz-full .wrap{max-width:1180px;min-height:100vh}
 .pip-on #pipHold{display:flex}
 #pipHold{display:none;min-height:100vh;align-items:center;justify-content:center}
@@ -149,6 +149,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 /* Dark neoclassical ambient: hairline ivory lines, wide tracking, quiet glow. No chunky shadows or solid fills */
 :root{--ivory:#E8E5DE;--hair:rgba(232,229,222,.22);--hair2:rgba(232,229,222,.5)}
 html,body{background:#000}
+body{margin:0;box-sizing:border-box}
 html{overflow-x:clip}
 body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 42% at 50% 42%,rgba(232,229,222,.07) 0%,rgba(232,229,222,.02) 45%,transparent 70%),radial-gradient(ellipse 120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.85) 100%);animation:breathe 9s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.55}}
@@ -190,16 +191,14 @@ header .seg button{flex:none}
 .sz-mini .seg button{font-size:9px;padding:6px 9px 6px 11px;letter-spacing:.16em}
 .sz-mini .cbtn{font-size:9px;letter-spacing:.14em;text-indent:.14em}
 .sz-mini .pill{font-size:9px;letter-spacing:.16em}
-/* Widget window: digits fill the window, no copyright, no arrows (edit the time in the big view) */
-.pip{--w:max(22px,min(calc((100vw - 24px)/6.9),calc((100vh - 120px)/1.5)))}
-.pip body{padding:6px 8px}
-.pip .wrap{max-width:none;min-height:calc(100vh - 12px);gap:4px}
-.pip .center{margin-top:2px;gap:8px}
-.pip .copy,.pip #fs,.pip .adj{display:none!important}
+/* Widget window: only the digits, filling the window. Set the time in the big view */
+.pip{--w:max(20px,min(calc((100vw - 20px)/6.9),calc((100vh - 16px)/1.45)))}
+.pip body{padding:0;overflow:hidden}
+.pip .wrap{max-width:none;min-height:100vh;gap:0;justify-content:center}
+.pip header,.pip .panel,.pip .copy,.pip .sub,.pip .date,.pip .adj,.pip .stage:before,.pip .stage:after,.pip #fs,.pip #mini{display:none!important}
+.pip .center{margin:0;gap:0;min-height:100vh;justify-content:center}
+.pip .stage{gap:0}
 .pip .clock{padding:0}
-.pip .cbtn{width:44px;height:44px}
-.pip .row{gap:18px}
-.pip .panel{gap:6px}
 </style>
 
 <div class="wrap" id="app">
@@ -466,7 +465,7 @@ header .seg button{flex:none}
   document.querySelectorAll("[data-mode]").forEach(function(b){b.addEventListener("click",function(){setMode(b.getAttribute("data-mode"));});});
   $("fs").addEventListener("click",toggleFull);
   $("mini").addEventListener("click",function(){toggleMini()});
-  document.addEventListener("visibilitychange",function(){ if(!document.hidden){ if(T.running)tickTimer(); if(st.mode==="clock")tickClock(); if(T.running||SW.running)reqWake(); }});
+  document.addEventListener("visibilitychange",function(){ if(pipWin&&pipWin.closed)pipBack(); if(!document.hidden){ if(T.running)tickTimer(); if(st.mode==="clock")tickClock(); if(T.running||SW.running)reqWake(); }});
   function onKey(e){
     if(e.code==="Space"){e.preventDefault(); if(st.mode==="timer")$("t-go").click(); if(st.mode==="stopwatch")$("s-go").click();}
     if(e.key==="l"||e.key==="L"){if(st.mode==="stopwatch"&&SW.running)$("s-left").click();}
@@ -475,16 +474,20 @@ header .seg button{flex:none}
   document.addEventListener("keydown",onKey);
 
   /* ---------- Widget: always-on-top mini window if supported, otherwise a compact in-page view ---------- */
-  var pipWin=null;
+  var pipWin=null, pipWatch=null;
   function pipBack(){
-    if(appEl&&appEl.parentNode!==document.body) document.body.insertBefore(appEl,document.getElementById("pipHold"));
-    document.documentElement.classList.remove("pip-on"); pipWin=null; drawSize();
+    if(pipWatch){clearInterval(pipWatch);pipWatch=null;}
+    try{
+      if(appEl&&appEl.ownerDocument!==document)appEl=document.adoptNode(appEl);
+      if(appEl&&appEl.parentNode!==document.body) document.body.insertBefore(appEl,document.getElementById("pipHold"));
+    }catch(e){ location.reload(); return; }
+    document.documentElement.classList.remove("pip-on"); pipWin=null; try{drawSize();}catch(e){}
   }
   async function openPip(){
     if(!("documentPictureInPicture" in window))return false;
     try{
       ctx();
-      var w=await window.documentPictureInPicture.requestWindow({width:380,height:300});
+      var w=await window.documentPictureInPicture.requestWindow({width:460,height:150});
       pipWin=w;
       Array.prototype.forEach.call(document.querySelectorAll("style"),function(n){w.document.head.appendChild(n.cloneNode(true))});
       w.document.title="TIME TO LOCK IN";
@@ -497,6 +500,8 @@ header .seg button{flex:none}
       if(alarmStop)w.document.documentElement.classList.add("alarm");
       document.documentElement.classList.add("pip-on");
       w.addEventListener("pagehide",pipBack);
+      w.addEventListener("unload",pipBack);
+      pipWatch=setInterval(function(){ if(pipWin&&pipWin.closed)pipBack(); },400);
       return true;
     }catch(e){pipWin=null; return false;}
   }
