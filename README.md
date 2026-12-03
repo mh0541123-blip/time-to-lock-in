@@ -1,8 +1,6 @@
-# KLOCK
+# TIME TO LOCK IN
 
 English | [한국어](README.ko.md)
-
-> TIME TO LOCK IN
 
 Flip clock, timer (set hours, minutes, seconds) and stopwatch in a single `index.html`.
 No server, no API, no external requests, no accounts, no tracking.

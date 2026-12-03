@@ -1,8 +1,6 @@
-# KLOCK
+# TIME TO LOCK IN
 
 [English](README.md) | 한국어
-
-> TIME TO LOCK IN
 
 플립 시계, 타이머, 스톱워치가 하나로 들어 있는 웹앱이에요. 파일은 `index.html` 하나예요.
 서버, API, 외부 연결, 회원가입, 추적이 없어요.
