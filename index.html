@@ -190,6 +190,18 @@ header .seg button{flex:none}
 .sz-mini .seg button{font-size:9px;padding:6px 9px 6px 11px;letter-spacing:.16em}
 .sz-mini .cbtn{font-size:9px;letter-spacing:.14em;text-indent:.14em}
 .sz-mini .pill{font-size:9px;letter-spacing:.16em}
+/* Widget window: digits fill the window, no copyright */
+.pip{--w:max(22px,min(calc((100vw - 30px)/6.5),calc((100vh - 150px)/1.6)))}
+.pip body{padding:6px 8px}
+.pip .wrap{max-width:none;min-height:calc(100vh - 12px);gap:4px}
+.pip .center{margin-top:2px;gap:8px}
+.pip .copy{display:none}
+.pip .clock{padding:calc(var(--w)*.28) 0}
+.pip .tset .adj.inc{top:calc(var(--w)*-.3)}
+.pip .tset .adj.dec{bottom:calc(var(--w)*-.3)}
+.pip .cbtn{width:44px;height:44px}
+.pip .row{gap:18px}
+.pip .panel{gap:6px}
 </style>
 
 <div class="wrap" id="app">
@@ -477,7 +489,7 @@ header .seg button{flex:none}
       pipWin=w;
       Array.prototype.forEach.call(document.querySelectorAll("style"),function(n){w.document.head.appendChild(n.cloneNode(true))});
       w.document.title="TIME TO LOCK IN";
-      w.document.documentElement.classList.add("sz-mini");
+      w.document.documentElement.classList.add("sz-mini","pip");
       w.document.body.appendChild($("app"));
       w.document.addEventListener("click",onClickSound,true);
       w.document.addEventListener("keydown",onKey);
