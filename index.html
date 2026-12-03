@@ -83,7 +83,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @keyframes fu{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
 @keyframes fl{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
 .digit:after{content:"";position:absolute;left:0;right:0;top:calc(50% - 1px);height:2px;background:#000;z-index:5}
-.sub{font-weight:700;font-size:20px;color:#fff;min-height:1.4em;letter-spacing:.05em;font-variant-numeric:tabular-nums}
+.sub{font-family:Georgia,"Times New Roman",Times,serif;font-weight:400;font-size:20px;color:rgba(232,229,222,.8);min-height:1.4em;letter-spacing:.16em;font-variant-numeric:tabular-nums}
 .date{font-size:15px;font-weight:500;letter-spacing:.16em;color:var(--mute);font-variant-numeric:tabular-nums}
 .done .sub{color:var(--red)}
 .done .digit{animation:blink .6s steps(2,end) 6}
@@ -377,17 +377,17 @@ header .seg button{flex:none}
     var left=T.endAt-Date.now();
     if(left<=0){
       T.running=false; T.remain=0; clearTimers(); releaseWake(); showTimer(0,false); stage.classList.remove("run"); stage.classList.add("done");
-      $("t-go").textContent="Start"; T.finished=true; subEl.textContent="TIME UP"; blinkColons(true); document.title="Time up | KLOCK"; drawPresets(); startAlarm();
+      $("t-go").textContent="Start"; T.finished=true; subEl.textContent="time's up."; blinkColons(true); document.title="Time up | KLOCK"; drawPresets(); startAlarm();
       return;
     }
     T.remain=left; showTimer(left,false); blinkColons(Math.ceil(left/1000)%2===0);
     var f=fmtSecs(left); document.title=(f.h?f.h+":":"")+("0"+f.m).slice(-2)+":"+("0"+f.s).slice(-2)+" | KLOCK";
   }
   $("t-go").addEventListener("click",function(){
-    if(T.running){T.running=false; clearTimers(); releaseWake(); stage.classList.remove("run"); $("t-go").textContent="Resume"; drawPresets(); return;}
+    if(T.running){T.running=false; clearTimers(); releaseWake(); stage.classList.remove("run"); $("t-go").textContent="Resume"; subEl.textContent="paused."; drawPresets(); return;}
     if(T.finished||T.remain<=0){initTimer();}
     if(T.remain<=0)return;
-    stage.classList.remove("done"); subEl.textContent="";
+    stage.classList.remove("done"); subEl.textContent="lock in.";
     T.endAt=Date.now()+T.remain; T.running=true; stage.classList.add("run"); $("t-go").textContent="Pause"; drawPresets(); reqWake(); ctx();
     clearTimers(); timers.push(setInterval(tickTimer,100)); tickTimer();
   });
