@@ -141,23 +141,47 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .copy{text-align:center;font-size:11px;font-weight:500;letter-spacing:.16em;color:rgba(255,255,255,.35);padding-top:4px}
 .sz-mini .copy{font-size:9px;padding-top:0}
 
-/* Buttons: Project 2 look, white-lined dark pills with a white glow, selected = solid white, Start = red. Portfolio type (D-DIN Expanded caps) */
-.seg button,.cbtn,.pill{font-family:"DDINExp","DDIN",var(--font);font-weight:700;text-transform:uppercase;letter-spacing:.12em}
-.pill,.cbtn,.seg button{color:#F3F1EC;border:1px solid rgba(243,241,236,.55);background:linear-gradient(180deg,rgba(44,43,40,.95),rgba(10,10,12,.95));-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 0 rgba(232,229,222,.28),0 10px 22px rgba(0,0,0,.55),0 0 18px rgba(232,229,222,.18);opacity:1;transition:transform .18s cubic-bezier(.3,1.5,.5,1),box-shadow .18s,filter .18s,background .18s,color .18s}
-.pill:before,.cbtn:before,.cbtn:after{display:none}
-.pill:hover,.cbtn:hover,.seg button:hover{transform:translateY(-2px);filter:brightness(1.15);background:linear-gradient(180deg,rgba(44,43,40,.95),rgba(10,10,12,.95))}
-.pill:active,.cbtn:active,.seg button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 0 rgba(232,229,222,.28),0 4px 12px rgba(0,0,0,.55)}
-.seg{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;gap:10px;padding:0}
-.seg button{padding:10px 18px;font-size:13px}
-.seg button[aria-selected="true"],.seg button[aria-pressed="true"],.pill[aria-pressed="true"]{color:#0b0b0c;background:#E8E5DE;border-color:#F3F1EC;box-shadow:inset 0 1px 0 #fff,0 4px 0 rgba(232,229,222,.35),0 0 18px rgba(232,229,222,.55)}
-.cbtn{font-size:13px;letter-spacing:.1em}
-.cbtn.main{color:#fff;text-shadow:0 0 10px rgba(255,45,77,.6);border-color:rgba(255,45,77,.75);background:linear-gradient(180deg,rgba(70,18,24,.95),rgba(16,6,8,.95));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 0 rgba(255,45,77,.35),0 10px 22px rgba(0,0,0,.55),0 0 20px rgba(255,45,77,.35)}
-.cbtn.main:hover{background:linear-gradient(180deg,rgba(70,18,24,.95),rgba(16,6,8,.95))}
-.cbtn:disabled,.cbtn:disabled:hover{opacity:.4;transform:none;filter:none}
-.pill.off{color:#8d8b86;border-color:rgba(243,241,236,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 0 rgba(232,229,222,.1),0 10px 22px rgba(0,0,0,.55)}
-.sz-full .cbtn{font-size:16px}
-.sz-mini .seg{gap:5px}
-.sz-mini .seg button,.sz-mini .cbtn{font-size:10px;letter-spacing:.06em}
+/* Dark neoclassical ambient: hairline ivory lines, wide tracking, quiet glow. No chunky shadows or solid fills */
+:root{--ivory:#E8E5DE;--hair:rgba(232,229,222,.22);--hair2:rgba(232,229,222,.5)}
+html,body{background:#000}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 42% at 50% 42%,rgba(232,229,222,.07) 0%,rgba(232,229,222,.02) 45%,transparent 70%),radial-gradient(ellipse 120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.85) 100%);animation:breathe 9s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.55}}
+.stage:before,.stage:after{content:"";display:block;width:min(560px,76%);height:1px;background:linear-gradient(90deg,transparent,var(--hair2),transparent)}
+.stage:before{margin-bottom:6px}.stage:after{margin-top:2px}
+.sz-mini .stage:before,.sz-mini .stage:after{display:none}
+.seg button,.cbtn,.pill{font-family:"DDIN",var(--font);font-weight:400;text-transform:uppercase;letter-spacing:.28em;color:rgba(232,229,222,.7);text-shadow:none}
+.pill,.cbtn,.seg button{border:1px solid var(--hair);background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;opacity:1;filter:none;transform:none;transition:color .4s,border-color .4s,box-shadow .4s,background .4s}
+.pill:before,.cbtn:before{display:none}
+.pill:hover,.cbtn:hover,.seg button:hover{color:var(--ivory);border-color:var(--hair2);background:rgba(232,229,222,.03);filter:none;transform:none}
+.pill:active,.cbtn:active,.seg button:active{transform:none;background:rgba(232,229,222,.07)}
+.pill{font-size:10px;padding:9px 16px 9px 19px}
+.seg{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;gap:0}
+header .seg{flex:0 0 100%;width:auto;justify-content:center}
+.colon i{width:calc(var(--w)*.075);height:calc(var(--w)*.075);min-width:4px;min-height:4px;box-shadow:0 0 10px rgba(255,45,77,.45)}
+header .seg button{flex:none}
+.seg button{border:0;border-radius:0;font-size:11px;padding:10px 22px 10px 25px;position:relative}
+.seg button+button:before{content:"";display:block;position:absolute;left:0;top:50%;width:1px;height:12px;transform:translateY(-50%);background:var(--hair)}
+.seg button:hover{background:none}
+.seg button:after{content:"";position:absolute;left:50%;bottom:2px;width:0;height:1px;background:var(--ivory);transform:translateX(-50%);transition:width .5s}
+.seg button[aria-selected="true"],.seg button[aria-pressed="true"]{color:var(--ivory);background:none;box-shadow:none;text-shadow:0 0 12px rgba(232,229,222,.45)}
+.seg button[aria-selected="true"]:after,.seg button[aria-pressed="true"]:after{width:22px}
+.pill[aria-pressed="true"]{color:var(--ivory);border-color:var(--hair2);background:none;box-shadow:0 0 14px rgba(232,229,222,.08)}
+.pill.off{color:rgba(232,229,222,.35);border-color:rgba(232,229,222,.12);box-shadow:none}
+.cbtn{font-size:10px;letter-spacing:.26em;text-indent:.26em}
+.cbtn:after{display:block;content:"";position:absolute;inset:-7px;border-radius:50%;border:1px solid rgba(232,229,222,.09);pointer-events:none}
+.cbtn.main{color:#ff8a9b;border-color:rgba(255,45,77,.55);background:radial-gradient(circle,rgba(255,45,77,.10) 0%,transparent 70%);box-shadow:0 0 28px rgba(255,45,77,.16);text-shadow:0 0 10px rgba(255,45,77,.45)}
+.cbtn.main:after{border-color:rgba(255,45,77,.16)}
+.cbtn.main:hover{color:#ffc2cb;border-color:rgba(255,45,77,.8);background:radial-gradient(circle,rgba(255,45,77,.16) 0%,transparent 70%)}
+.cbtn:disabled,.cbtn:disabled:hover{opacity:.35}
+.tset .adj{opacity:.3;color:var(--ivory)}
+.tset .adj:hover{opacity:.9;background:none}
+.copy{color:rgba(232,229,222,.28);letter-spacing:.3em;font-weight:400}
+.date{letter-spacing:.32em;color:rgba(232,229,222,.5);font-weight:400}
+.logomark{filter:drop-shadow(0 0 14px rgba(232,229,222,.18))}
+.sz-full .cbtn{font-size:13px}
+.sz-mini .seg button{font-size:9px;padding:6px 9px 6px 11px;letter-spacing:.16em}
+.sz-mini .cbtn{font-size:9px;letter-spacing:.14em;text-indent:.14em}
+.sz-mini .pill{font-size:9px;letter-spacing:.16em}
 </style>
 
 <div class="wrap" id="app">
@@ -224,7 +248,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
       var pair=document.createElement("div"); pair.className="pair";
       for(var i=0;i<2;i++){var d=mk(g===2); digits.push(d); pair.appendChild(d);}
       var nm=["hours","minutes","seconds"][g];
-      pair.insertAdjacentHTML("beforeend",'<button class="adj inc" data-d="1" aria-label="More '+nm+'"><svg viewBox="0 0 24 12"><path d="M3 10l9-7 9 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="adj dec" data-d="-1" aria-label="Fewer '+nm+'"><svg viewBox="0 0 24 12"><path d="M3 2l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>');
+      pair.insertAdjacentHTML("beforeend",'<button class="adj inc" data-d="1" aria-label="More '+nm+'"><svg viewBox="0 0 24 12"><path d="M3 10l9-7 9 7" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="adj dec" data-d="-1" aria-label="Fewer '+nm+'"><svg viewBox="0 0 24 12"><path d="M3 2l9 7 9-7" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg></button>');
       pair._g=g; pairs.push(pair);
       clockEl.appendChild(pair);
       if(g<2){var c=document.createElement("div"); c.className="colon"; c.innerHTML="<i></i><i></i>"; colons.push(c); clockEl.appendChild(c);}
