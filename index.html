@@ -18,7 +18,7 @@ html,body{background:var(--bg)}
 body{color:var(--ink);font-family:var(--font);line-height:1.5;word-break:keep-all;-webkit-font-smoothing:antialiased;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 16px;min-height:100vh}
 .wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 28px)}
-.center{margin-block:auto;display:flex;flex-direction:column;align-items:center;gap:22px;width:100%}
+.center{margin-top:clamp(8px,6vh,72px);margin-bottom:auto;display:flex;flex-direction:column;align-items:center;gap:22px;width:100%}
 .sz-full{--w:clamp(60px,calc((100vw - 110px)/6.3),220px)}
 .sz-full .wrap{max-width:1180px;min-height:100vh}
 .pip-on #pipHold{display:flex}
@@ -110,7 +110,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 /* Timer: set hours, minutes, seconds right on the big digits */
 .pair{position:relative}
 .adj{display:none}
-.tm .clock{padding:calc(var(--w)*.42) 0}
+.clock{padding:calc(var(--w)*.42) 0}
 .tset .adj{display:block;position:absolute;left:50%;width:calc(var(--w)*.9);height:calc(var(--w)*.34);transform:translateX(-50%);border-radius:999px;color:#fff;opacity:.55;transition:opacity .15s,background .15s}
 .tset .adj:hover{opacity:1;background:rgba(255,255,255,.1)}
 .tset .adj:active{transform:translateX(-50%) scale(.92)}
@@ -374,7 +374,7 @@ header .seg button{flex:none}
   function setAlarmClass(on){[document,pipWin&&pipWin.document].forEach(function(d){if(d)d.documentElement.classList.toggle("alarm",on)});}
   function startAlarm(){
     stopAlarm(); setAlarmClass(true);
-    alarmStop=setTimeout(stopAlarm,60000);
+    alarmStop=setTimeout(stopAlarm,3000);
   }
   function stopAlarm(){
     if(alarmStop){clearTimeout(alarmStop);alarmStop=null;}
