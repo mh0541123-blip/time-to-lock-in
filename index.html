@@ -232,7 +232,7 @@ header .seg button{flex:none}
 .pip .cbtn:after{inset:-3px}
 .pip .center{gap:6px}
 .pip main.center{display:flex;flex-direction:column}
-.pip .tools{margin-top:0}
+.pip .tools,.pip #mini{display:none!important}
 </style>
 
 <div class="wrap" id="app">
@@ -564,6 +564,12 @@ header .seg button{flex:none}
       w.document.documentElement.classList.add("sz-mini","pip");
       w.document.body.appendChild(appEl);
       w.document.addEventListener("click",onClickSound,true);
+      w.document.addEventListener("click",function(e){
+        var t=e.target; if(!t||!t.closest)return;
+        if(t.closest("button"))return;
+        if(stage.classList.contains("tset")&&t.closest(".digit"))return;
+        try{pipWin.close()}catch(x){}
+      });
       w.document.addEventListener("keydown",onKey);
       w.document.addEventListener("pointerdown",dismissAlarm,true);
       w.document.addEventListener("keydown",dismissAlarm,true);
