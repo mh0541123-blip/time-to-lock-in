@@ -208,13 +208,14 @@ header .seg button{flex:none}
   .row{gap:28px}
 }
 /* Widget window: tabs on top, digits filling the window, BACK to return. Set the time in the big view */
-.pip{--w:max(20px,min(calc((100vw - 8px)/6.45),calc((100vh - 128px)/1.44)))}
+.pip{--w:max(20px,min(calc((100vw - 8px)/6.45),calc((100vh - 88px)/1.44)))}
 .pip body{padding:0;overflow:hidden}
-.pip .wrap{max-width:none;min-height:100vh;gap:0;padding:4px 0}
+.pip .wrap{max-width:none;min-height:100vh;gap:0;padding:3px 0}
 .pip header{justify-content:center}
 .pip .logo,.pip #snd,.pip .laps,.pip .copy,.pip .sub,.pip .date,.pip .stage:before,.pip .stage:after,.pip #fs{display:none!important}
 .pip .tset .adj{display:block!important}
-.pip header .seg button{font-size:10px;padding:6px 10px 6px 12px;letter-spacing:.18em}
+.pip header .seg{padding:2px}
+.pip header .seg button{font-size:8px;padding:4px 8px 4px 10px;letter-spacing:.14em}
 .pip .center{margin:auto 0;gap:8px;justify-content:center}
 .pip .stage{gap:0}
 .pip .clock{padding:0;gap:clamp(2px,.6vw,6px)}
@@ -224,14 +225,14 @@ header .seg button{flex:none}
 .pip .adj.dec{bottom:0}
 .pip .tset .adj{opacity:0}
 .pip .tset .digit:hover .adj{opacity:.75}
-.pip #mini{font-size:9px;padding:5px 12px 5px 14px}
+.pip #mini{font-size:7px;padding:3px 9px 3px 11px;letter-spacing:.14em}
 .pip .panel{gap:0}
-.pip .panel .row{gap:14px}
-.pip .cbtn{width:42px;height:42px;font-size:8px;letter-spacing:.1em;text-indent:.1em}
-.pip .cbtn:after{inset:-4px}
+.pip .panel .row{gap:10px;margin-top:4px}
+.pip .cbtn{width:30px;height:30px;font-size:6px;letter-spacing:.06em;text-indent:.06em}
+.pip .cbtn:after{inset:-3px}
 .pip .center{gap:6px}
 .pip main.center{display:flex;flex-direction:column}
-.pip .tools{margin-top:2px}
+.pip .tools{margin-top:0}
 </style>
 
 <div class="wrap" id="app">
