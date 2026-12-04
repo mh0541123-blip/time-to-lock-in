@@ -208,7 +208,7 @@ header .seg button{flex:none}
   .row{gap:28px}
 }
 /* Widget window: tabs on top, digits filling the window, BACK to return. Set the time in the big view */
-.pip{--w:max(20px,min(calc((100vw - 14px)/6.6),calc((100vh - 142px)/1.46)))}
+.pip{--w:max(20px,min(calc((100vw - 8px)/6.45),calc((100vh - 128px)/1.44)))}
 .pip body{padding:0;overflow:hidden}
 .pip .wrap{max-width:none;min-height:100vh;gap:0;padding:4px 0}
 .pip header{justify-content:center}
@@ -556,7 +556,7 @@ header .seg button{flex:none}
     if(!("documentPictureInPicture" in window))return false;
     try{
       ctx();
-      var w=await window.documentPictureInPicture.requestWindow({width:520,height:260});
+      var w=await window.documentPictureInPicture.requestWindow({width:680,height:320});
       pipWin=w;
       Array.prototype.forEach.call(document.querySelectorAll("style"),function(n){w.document.head.appendChild(n.cloneNode(true))});
       w.document.title="TIME TO LOCK IN";
