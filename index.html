@@ -123,6 +123,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .adj.dec{bottom:calc(var(--w)*-.4)}
 .adj svg{width:46%;height:70%;display:block;margin:auto}
 .tset .pair{cursor:ns-resize;touch-action:none}
+.tset .pair.sel{outline:1px solid rgba(255,255,255,.65);outline-offset:6px;border-radius:4px}
 [hidden]{display:none!important}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.fu,.fl{animation-duration:.01s!important;animation-delay:0s!important}.done .digit{animation:none}.colon i{transition:none}}
 /* Glass buttons */
@@ -273,6 +274,8 @@ header .seg button{flex:none}
 (function(){
   var appEl=document.getElementById("app");
   var $=function(id){return document.getElementById(id)||(pipWin&&pipWin.document&&pipWin.document.getElementById(id))||null};
+  var baseTitle="TIME TO LOCK IN";
+  function setTitle(t){baseTitle=t; document.title=t+((typeof pipWin!=="undefined"&&pipWin)?" | WIDGET ON":"");}
   var stage=$("stage"), clockEl=$("clock"), subEl=$("sub"), dateEl=$("date");
   var LS="flip-timer-v2";
   var st={mode:"clock",sound:true,th:0,tm:30,ts:0};
@@ -348,7 +351,7 @@ header .seg button{flex:none}
       $("tab-"+k).setAttribute("aria-selected",k===m?"true":"false");
       var p=$("p-"+k); if(p)p.hidden=(k!==m);
     });
-    stage.classList.remove("run","done","tset"); stage.classList.toggle("tm",m==="timer"); document.title="TIME TO LOCK IN"; subEl.textContent=""; dateEl.textContent="";
+    stage.classList.remove("run","done","tset"); stage.classList.toggle("tm",m==="timer"); setTitle("TIME TO LOCK IN"); subEl.textContent=""; dateEl.textContent="";
     if(m==="clock")startClock();
     if(m==="timer")initTimer();
     if(m==="stopwatch")initSW();
@@ -371,7 +374,7 @@ header .seg button{flex:none}
   var T={running:false,total:0,remain:0,endAt:0,finished:false};
   function fmtSecs(ms){var t=Math.ceil(ms/1000); return {h:Math.floor(t/3600),m:Math.floor(t%3600/60),s:t%60};}
   function showTimer(ms,instant){var f=fmtSecs(ms); show(f.h,f.m,f.s,instant);}
-  function drawPresets(){stage.classList.toggle("tset",st.mode==="timer"&&!T.running);}
+  function drawPresets(){var on=st.mode==="timer"&&!T.running; stage.classList.toggle("tset",on); if(!on)deselect();}
   function initTimer(anim){
     T.finished=false; T.running=false; T.total=((st.th*60+st.tm)*60+st.ts)*1000; T.remain=T.total;
     $("t-go").textContent="Start"; drawPresets(); showTimer(T.remain,!anim); blinkColons(true);
@@ -381,7 +384,33 @@ header .seg button{flex:none}
   function bump(g,dlt){
     if(st.mode!=="timer"||T.running)return;
     var k=KEYS[g][0], n=KEYS[g][1]+1; st[k]=((st[k]+dlt)%n+n)%n; persist();
-    stage.classList.remove("done"); subEl.textContent=""; document.title="TIME TO LOCK IN"; initTimer(true);
+    stage.classList.remove("done"); subEl.textContent=""; setTitle("TIME TO LOCK IN"); initTimer(true);
+  }
+  /* Click a pair of digits, then type the number (two digits, then it moves on). Enter or Esc to finish */
+  var selG=-1, nbuf="";
+  function selectPair(g){selG=g; nbuf=""; pairs.forEach(function(p){p.classList.toggle("sel",p._g===g)});}
+  function deselect(){selG=-1; nbuf=""; pairs.forEach(function(p){p.classList.remove("sel")});}
+  function setVal(g,v){
+    var k=KEYS[g][0]; st[k]=v; persist();
+    stage.classList.remove("done"); subEl.textContent=""; setTitle("TIME TO LOCK IN"); initTimer(true);
+  }
+  function typeKey(e){
+    if(selG<0||st.mode!=="timer"||T.running)return false;
+    var max=KEYS[selG][1];
+    if(/^[0-9]$/.test(e.key)){
+      e.preventDefault();
+      nbuf=(nbuf+e.key).slice(-2);
+      var v=parseInt(nbuf,10);
+      if(v>max){nbuf=e.key; v=parseInt(e.key,10);}
+      setVal(selG,v);
+      if(nbuf.length===2||v*10>max){ if(selG<2)selectPair(selG+1); else deselect(); }
+      return true;
+    }
+    if(e.key==="Backspace"){e.preventDefault(); nbuf=nbuf.slice(0,-1); setVal(selG,nbuf?parseInt(nbuf,10):0); return true;}
+    if(e.key==="Enter"||e.key==="Escape"){e.preventDefault(); deselect(); return true;}
+    if(e.key==="ArrowRight"||e.key==="Tab"){e.preventDefault(); selectPair((selG+1)%3); return true;}
+    if(e.key==="ArrowLeft"){e.preventDefault(); selectPair((selG+2)%3); return true;}
+    return false;
   }
   pairs.forEach(function(pr){
     pr.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".adj"); if(b)bump(pr._g,parseInt(b.getAttribute("data-d"),10));});
@@ -390,10 +419,10 @@ header .seg button{flex:none}
       if(st.mode!=="timer"||T.running)return; e.preventDefault();
       acc+=e.deltaY; while(Math.abs(acc)>=40){bump(pr._g,acc<0?1:-1); acc+=acc<0?40:-40;}
     },{passive:false});
-    var y0=null;
-    pr.addEventListener("pointerdown",function(e){if(st.mode!=="timer"||T.running||(e.target.closest&&e.target.closest(".adj")))return; y0=e.clientY; try{pr.setPointerCapture(e.pointerId)}catch(x){}});
-    pr.addEventListener("pointermove",function(e){if(y0===null)return; var dy=e.clientY-y0; while(Math.abs(dy)>=22){bump(pr._g,dy<0?1:-1); y0+=dy<0?-22:22; dy=e.clientY-y0;}});
-    function up(){y0=null;} pr.addEventListener("pointerup",up); pr.addEventListener("pointercancel",up);
+    var y0=null, moved=false;
+    pr.addEventListener("pointerdown",function(e){if(st.mode!=="timer"||T.running||(e.target.closest&&e.target.closest(".adj")))return; y0=e.clientY; moved=false; try{pr.setPointerCapture(e.pointerId)}catch(x){}});
+    pr.addEventListener("pointermove",function(e){if(y0===null)return; var dy=e.clientY-y0; while(Math.abs(dy)>=22){moved=true; bump(pr._g,dy<0?1:-1); y0+=dy<0?-22:22; dy=e.clientY-y0;}});
+    function up(){ if(y0!==null&&!moved&&st.mode==="timer"&&!T.running)selectPair(pr._g); y0=null;} pr.addEventListener("pointerup",up); pr.addEventListener("pointercancel",up);
   });
   var actx=null;
   function ctx(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended")actx.resume(); return actx;}catch(e){return null}}
@@ -428,11 +457,11 @@ header .seg button{flex:none}
     var left=T.endAt-Date.now();
     if(left<=0){
       T.running=false; T.remain=0; clearTimers(); releaseWake(); showTimer(0,false); stage.classList.remove("run"); stage.classList.add("done");
-      $("t-go").textContent="Start"; T.finished=true;  blinkColons(true); document.title="TIME'S UP | TIME TO LOCK IN"; drawPresets(); startAlarm();
+      $("t-go").textContent="Start"; T.finished=true;  blinkColons(true); setTitle("TIME'S UP | TIME TO LOCK IN"); drawPresets(); startAlarm();
       return;
     }
     T.remain=left; showTimer(left,false); blinkColons(Math.ceil(left/1000)%2===0);
-    var f=fmtSecs(left); document.title=(f.h?f.h+":":"")+("0"+f.m).slice(-2)+":"+("0"+f.s).slice(-2)+" | TIME TO LOCK IN";
+    var f=fmtSecs(left); setTitle((f.h?f.h+":":"")+("0"+f.m).slice(-2)+":"+("0"+f.s).slice(-2)+" | TIME TO LOCK IN");
   }
   $("t-go").addEventListener("click",function(){
     if(T.running){T.running=false; clearTimers(); releaseWake(); stage.classList.remove("run"); $("t-go").textContent="Resume";  drawPresets(); return;}
@@ -495,6 +524,7 @@ header .seg button{flex:none}
   $("mini").addEventListener("click",function(){toggleMini()});
   document.addEventListener("visibilitychange",function(){ if(pipWin&&pipWin.closed)pipBack(); if(!document.hidden){ if(T.running)tickTimer(); if(st.mode==="clock")tickClock(); if(T.running||SW.running)reqWake(); }});
   function onKey(e){
+    if(typeKey(e))return;
     if(e.code==="Space"){e.preventDefault(); if(st.mode==="timer")$("t-go").click(); if(st.mode==="stopwatch")$("s-go").click();}
     if(e.key==="l"||e.key==="L"){if(st.mode==="stopwatch"&&SW.running)$("s-left").click();}
     if(e.key==="f"||e.key==="F"){toggleFull();}
@@ -509,7 +539,7 @@ header .seg button{flex:none}
       if(appEl&&appEl.ownerDocument!==document)appEl=document.adoptNode(appEl);
       if(appEl&&appEl.parentNode!==document.body) document.body.insertBefore(appEl,document.getElementById("pipHold"));
     }catch(e){ location.reload(); return; }
-    document.documentElement.classList.remove("pip-on"); document.title="TIME TO LOCK IN"; pipWin=null; try{drawSize();}catch(e){}
+    document.documentElement.classList.remove("pip-on"); pipWin=null; setTitle(baseTitle); try{drawSize();}catch(e){}
   }
   async function openPip(){
     if(!("documentPictureInPicture" in window))return false;
@@ -527,7 +557,7 @@ header .seg button{flex:none}
       w.document.addEventListener("keydown",dismissAlarm,true);
       if(alarmStop)w.document.documentElement.classList.add("alarm");
       document.documentElement.classList.add("pip-on");
-      document.title="TIME TO LOCK IN WIDGET";
+      document.title=baseTitle+" | WIDGET ON";
       w.addEventListener("pagehide",pipBack);
       w.addEventListener("unload",pipBack);
       pipWatch=setInterval(function(){ if(pipWin&&pipWin.closed)pipBack(); },400);
