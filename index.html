@@ -22,15 +22,6 @@
 html,body{background:var(--bg)}
 body{color:var(--ink);font-family:var(--font);line-height:1.5;word-break:keep-all;-webkit-font-smoothing:antialiased;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 16px;min-height:100vh}
-/* Background smoke: one long fog band that drifts sideways behind the clock */
-.smoke{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-.smoke i{position:absolute;display:block;left:-30vw;top:18vh;width:160vw;height:48vh;border-radius:50%;mix-blend-mode:screen;will-change:transform;
-  background:radial-gradient(closest-side,rgba(176,186,206,.24) 0%,rgba(176,186,206,.11) 50%,rgba(176,186,206,0) 80%);
-  animation:fogR 70s ease-in-out infinite alternate}
-@keyframes fogR{0%{transform:translate3d(-14vw,0,0) scaleY(1)}50%{transform:translate3d(2vw,-1.5vh,0) scaleY(1.12)}100%{transform:translate3d(22vw,.8vh,0) scaleY(.92)}}
-.wrap{position:relative;z-index:1}
-.sz-mini .smoke,.pip-on .smoke{display:none}
-@media (prefers-reduced-motion:reduce){.smoke i{animation:none}}
 .wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 28px)}
 .center{margin-top:max(8px,calc(50vh - 190px - var(--w)*1.13));margin-bottom:auto;display:flex;flex-direction:column;align-items:center;gap:22px;width:100%}
 .sz-full{--w:clamp(48px,min(calc((100vw - 110px)/6.3),calc((100vh - 330px)/2.3)),220px)}
@@ -246,7 +237,6 @@ header .seg button{flex:none}
 .pip #mini{display:block}
 </style>
 
-<div class="smoke" aria-hidden="true"><i></i></div>
 <div class="wrap" id="app">
   <header>
     <div class="logo"><span class="logotxt">TIME TO LOCK IN</span></div>
