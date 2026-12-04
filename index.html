@@ -485,7 +485,7 @@ header .seg button{flex:none}
     T.endAt=Date.now()+T.remain; T.running=true; stage.classList.add("run"); $("t-go").textContent="Pause"; drawPresets(); reqWake(); ctx();
     clearTimers(); timers.push(setInterval(tickTimer,100)); tickTimer();
   });
-  $("t-reset").addEventListener("click",function(){setMode("timer");});
+  $("t-reset").addEventListener("click",function(){st.th=0; st.tm=0; st.ts=0; persist(); setMode("timer");});
 
   /* ---------- Stopwatch ---------- */
   var SW={running:false,base:0,start:0,laps:[],lastLap:0};
