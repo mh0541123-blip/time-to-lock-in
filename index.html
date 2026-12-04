@@ -509,7 +509,7 @@ header .seg button{flex:none}
       if(appEl&&appEl.ownerDocument!==document)appEl=document.adoptNode(appEl);
       if(appEl&&appEl.parentNode!==document.body) document.body.insertBefore(appEl,document.getElementById("pipHold"));
     }catch(e){ location.reload(); return; }
-    document.documentElement.classList.remove("pip-on"); pipWin=null; try{drawSize();}catch(e){}
+    document.documentElement.classList.remove("pip-on"); document.title="TIME TO LOCK IN"; pipWin=null; try{drawSize();}catch(e){}
   }
   async function openPip(){
     if(!("documentPictureInPicture" in window))return false;
@@ -527,6 +527,7 @@ header .seg button{flex:none}
       w.document.addEventListener("keydown",dismissAlarm,true);
       if(alarmStop)w.document.documentElement.classList.add("alarm");
       document.documentElement.classList.add("pip-on");
+      document.title="TIME TO LOCK IN WIDGET";
       w.addEventListener("pagehide",pipBack);
       w.addEventListener("unload",pipBack);
       pipWatch=setInterval(function(){ if(pipWin&&pipWin.closed)pipBack(); },400);
