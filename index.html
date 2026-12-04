@@ -22,6 +22,21 @@
 html,body{background:var(--bg)}
 body{color:var(--ink);font-family:var(--font);line-height:1.5;word-break:keep-all;-webkit-font-smoothing:antialiased;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 16px;min-height:100vh}
+/* Background smoke: a few huge, very faint blobs that drift slowly behind the clock */
+.smoke{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.smoke i{position:absolute;display:block;border-radius:50%;mix-blend-mode:screen;will-change:transform;
+  background:radial-gradient(closest-side,rgba(176,184,204,.19) 0%,rgba(176,184,204,.09) 46%,rgba(176,184,204,0) 74%)}
+.smoke i:nth-child(1){width:72vmax;height:54vmax;left:-14vmax;top:6vh;animation:sm1 54s ease-in-out infinite alternate}
+.smoke i:nth-child(2){width:62vmax;height:48vmax;right:-16vmax;bottom:-12vh;animation:sm2 66s ease-in-out infinite alternate;opacity:.9}
+.smoke i:nth-child(3){width:46vmax;height:36vmax;left:28vw;top:34vh;animation:sm3 48s ease-in-out infinite alternate;opacity:.6}
+.smoke i:nth-child(4){width:50vmax;height:40vmax;left:-8vw;bottom:-18vh;animation:sm4 60s ease-in-out infinite alternate;opacity:.75}
+@keyframes sm1{0%{transform:translate(0,0) scale(1) rotate(0)}50%{transform:translate(9vw,-7vh) scale(1.14) rotate(7deg)}100%{transform:translate(18vw,4vh) scale(.96) rotate(-5deg)}}
+@keyframes sm2{0%{transform:translate(0,0) scale(1.05) rotate(0)}50%{transform:translate(-10vw,6vh) scale(.92) rotate(-8deg)}100%{transform:translate(-18vw,-5vh) scale(1.12) rotate(6deg)}}
+@keyframes sm3{0%{transform:translate(-6vw,0) scale(.9)}50%{transform:translate(4vw,-9vh) scale(1.12)}100%{transform:translate(12vw,5vh) scale(1)}}
+@keyframes sm4{0%{transform:translate(0,0) scale(1)}50%{transform:translate(12vw,-10vh) scale(1.18) rotate(9deg)}100%{transform:translate(4vw,-4vh) scale(.94) rotate(-6deg)}}
+.wrap{position:relative;z-index:1}
+.sz-mini .smoke,.pip-on .smoke{display:none}
+@media (prefers-reduced-motion:reduce){.smoke i{animation:none}}
 .wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 28px)}
 .center{margin-top:max(8px,calc(50vh - 190px - var(--w)*1.13));margin-bottom:auto;display:flex;flex-direction:column;align-items:center;gap:22px;width:100%}
 .sz-full{--w:clamp(48px,min(calc((100vw - 110px)/6.3),calc((100vh - 330px)/2.3)),220px)}
@@ -237,6 +252,7 @@ header .seg button{flex:none}
 .pip #mini{display:block}
 </style>
 
+<div class="smoke" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="wrap" id="app">
   <header>
     <div class="logo"><span class="logotxt">TIME TO LOCK IN</span></div>
@@ -384,7 +400,7 @@ header .seg button{flex:none}
   function showTimer(ms,instant){var f=fmtSecs(ms); show(f.h,f.m,f.s,instant);}
   function drawPresets(){var on=st.mode==="timer"&&!T.running; stage.classList.toggle("tset",on); if(!on)deselect();}
   function initTimer(anim){
-    T.finished=false; T.running=false; T.total=((st.th*60+st.tm)*60+st.ts)*1000; T.remain=T.total;
+    cancelAlarmSound(); T.finished=false; T.running=false; T.total=((st.th*60+st.tm)*60+st.ts)*1000; T.remain=T.total;
     $("t-go").textContent="Start"; drawPresets(); showTimer(T.remain,!anim); blinkColons(true);
   }
   /* Each digit has its own arrows, wheel and drag. Click a digit and type numbers, the cursor moves right. */
@@ -454,30 +470,32 @@ header .seg button{flex:none}
       o.start(t); o2.start(t); o.stop(t+len+.02); o2.stop(t+len+.02);
     }catch(e){}
   }
-  var alarmStop=null, alarmOsc=[];
-  /* Alarm sound: a bright two-note chime on every flash, so the beeps line up with the blinking clock */
+  var alarmStop=null, alarmOsc=[], alarmSched=false;
+  /* Alarm sound: a bright two-note chime on every flash, so the beeps line up with the blinking clock.
+     It is scheduled on the audio clock when the timer starts, so a throttled or hidden window cannot delay or swallow it.
+     The alarm ignores the click-sound toggle, a timer that ends silently is useless. */
   function alarmChime(c,t){
-    var notes=[[988,0],[1319,.11]];
-    notes.forEach(function(n){
+    [[988,0],[1319,.11]].forEach(function(n){
       var o=c.createOscillator(), g=c.createGain(), t0=t+n[1];
       o.type="sine"; o.frequency.value=n[0];
-      g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(.32,t0+.01); g.gain.exponentialRampToValueAtTime(.0001,t0+.22);
+      g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(.4,t0+.01); g.gain.exponentialRampToValueAtTime(.0001,t0+.22);
       o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0+.25); alarmOsc.push(o);
     });
   }
-  function startAlarmSound(){
-    if(!st.sound)return; var c=ctx(); if(!c)return;
-    try{ var t=c.currentTime+.02; for(var k=0;k<6;k++) alarmChime(c,t+k*.5); }catch(e){}
+  function scheduleAlarmSound(ms){
+    cancelAlarmSound(); var c=ctx(); if(!c)return;
+    try{ var t=c.currentTime+Math.max(0,ms)/1000+.02; for(var k=0;k<6;k++) alarmChime(c,t+k*.5); alarmSched=true; }catch(e){}
   }
-  function stopAlarmSound(){ alarmOsc.forEach(function(o){try{o.stop()}catch(e){}}); alarmOsc=[]; }
+  function cancelAlarmSound(){ alarmOsc.forEach(function(o){try{o.stop()}catch(e){}}); alarmOsc=[]; alarmSched=false; }
   function setAlarmClass(on){[document,pipWin&&pipWin.document].forEach(function(d){if(d)d.documentElement.classList.toggle("alarm",on)});}
+  function stopAlarmKeep(){ if(alarmStop){clearTimeout(alarmStop);alarmStop=null;} setAlarmClass(false); }
   function startAlarm(){
-    stopAlarm(); setAlarmClass(true); startAlarmSound();
+    var pre=alarmSched; stopAlarmKeep(); setAlarmClass(true); if(!pre)scheduleAlarmSound(0);
     alarmStop=setTimeout(stopAlarm,3000);
   }
   function stopAlarm(){
     if(alarmStop){clearTimeout(alarmStop);alarmStop=null;}
-    stopAlarmSound(); setAlarmClass(false);
+    cancelAlarmSound(); setAlarmClass(false);
   }
   function dismissAlarm(e){ if(alarmStop||document.documentElement.classList.contains("alarm")){ stopAlarm(); if(e&&e.type==="keydown"){e.preventDefault();e.stopPropagation();} } }
   document.addEventListener("pointerdown",dismissAlarm,true);
@@ -493,11 +511,11 @@ header .seg button{flex:none}
     var f=fmtSecs(left); setTitle((f.h?f.h+":":"")+("0"+f.m).slice(-2)+":"+("0"+f.s).slice(-2)+" | TIME TO LOCK IN");
   }
   $("t-go").addEventListener("click",function(){
-    if(T.running){T.running=false; clearTimers(); releaseWake(); stage.classList.remove("run"); $("t-go").textContent="Resume";  drawPresets(); return;}
+    if(T.running){T.running=false; cancelAlarmSound(); clearTimers(); releaseWake(); stage.classList.remove("run"); $("t-go").textContent="Resume";  drawPresets(); return;}
     if(T.finished||T.remain<=0){initTimer();}
     if(T.remain<=0)return;
     stage.classList.remove("done"); 
-    T.endAt=Date.now()+T.remain; T.running=true; stage.classList.add("run"); $("t-go").textContent="Pause"; drawPresets(); reqWake(); ctx();
+    T.endAt=Date.now()+T.remain; scheduleAlarmSound(T.remain); T.running=true; stage.classList.add("run"); $("t-go").textContent="Pause"; drawPresets(); reqWake(); ctx();
     clearTimers(); timers.push(setInterval(tickTimer,100)); tickTimer();
   });
   $("t-reset").addEventListener("click",function(){st.th=0; st.tm=0; st.ts=0; persist(); setMode("timer");});
