@@ -389,8 +389,11 @@ header .seg button{flex:none}
   }
   /* Each digit has its own arrows, wheel and drag. Click a digit and type numbers, the cursor moves right. */
   var KEYS=[["th",23],["tm",59],["ts",59]];
+  /* Paused with time left: editing a digit starts from the time left, not from the old preset, so the other digits keep their paused values */
+  function syncRemain(){ if(!T.running&&!T.finished&&T.remain>0&&T.remain!==T.total){ var f=fmtSecs(T.remain); st.th=Math.min(23,f.h); st.tm=f.m; st.ts=f.s; } }
   function getDig(i){var g=i>>1, v=st[KEYS[g][0]]; return (i&1)?v%10:Math.floor(v/10);}
   function putDig(i,x){
+    syncRemain();
     var g=i>>1, max=KEYS[g][1], v=st[KEYS[g][0]], t=Math.floor(v/10), o=v%10;
     if(i&1)o=x; else t=x;
     var nv=t*10+o; if(nv>max)nv=(i&1)?max:Math.min(max,nv); /* tens too big: clamp the pair */
@@ -400,6 +403,7 @@ header .seg button{flex:none}
   }
   function bump(i,dlt){
     if(st.mode!=="timer"||T.running)return;
+    syncRemain();
     var g=i>>1, max=KEYS[g][1], cur=getDig(i), top;
     if(i&1){var t=Math.floor(st[KEYS[g][0]]/10); top=(t===Math.floor(max/10))?max%10:9;}
     else top=Math.floor(max/10);
