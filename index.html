@@ -612,8 +612,9 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opac
     if(!("documentPictureInPicture" in window))return false;
     try{
       ctx();
-      var w=await window.documentPictureInPicture.requestWindow({width:680,height:320});
+      var w=await window.documentPictureInPicture.requestWindow({width:460,height:230});
       pipWin=w;
+      try{w.resizeTo(460,230);}catch(e){} try{var sc=window.screen,pw=460,gap=16; w.moveTo((sc.availLeft||0)+sc.availWidth-pw-gap,(sc.availTop||0)+gap);}catch(e){}
       Array.prototype.forEach.call(document.querySelectorAll("style"),function(n){w.document.head.appendChild(n.cloneNode(true))});
       w.document.title="TIME TO LOCK IN";
       w.document.documentElement.classList.add("sz-mini","pip");
