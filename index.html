@@ -206,12 +206,13 @@ body:before{background:linear-gradient(180deg,rgba(255,255,255,.04) 0%,rgba(255,
 @keyframes veil{50%{opacity:.6}}
 body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.logotxt{font-weight:700;font-size:14px;letter-spacing:.3em;color:rgba(255,255,255,.88);text-shadow:none}
+.logotxt{font-weight:300;font-size:14px;letter-spacing:.46em;color:rgba(255,255,255,.88);text-shadow:none}
 .logotxt:before{content:"";display:inline-block;width:18px;height:1px;margin:0 14px 4px 0;background:#ff3b57;vertical-align:middle}
 .half{border-color:rgba(255,255,255,.06);box-shadow:none}
 .up,.fu{background:linear-gradient(180deg,#0c0c0c 0%,#060606 100%)}
 .lo,.fl{background:linear-gradient(180deg,#040404 0%,#070707 100%)}
 .half span{background:linear-gradient(180deg,#ffffff 0%,#f2f2f2 38%,#4a4a4a 100%);-webkit-background-clip:text;background-clip:text}
+.digit.sec .half span{background:linear-gradient(180deg,#9a9a9a 0%,#6e6e6e 45%,#262626 100%);-webkit-background-clip:text;background-clip:text}
 .alarm .digit.sec .half span{background:linear-gradient(180deg,#ff6b80 0%,#c8102e 100%);-webkit-background-clip:text;background-clip:text}
 .digit:after{height:1px;top:50%;background:#000}
 .colon i{background:rgba(255,255,255,.55);box-shadow:none;border-radius:0;width:calc(var(--w)*.05);height:calc(var(--w)*.05)}
